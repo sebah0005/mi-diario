@@ -1,0 +1,1 @@
+{"name":"mi-diario-fuente","private":true,"type":"module","scripts":{"armar":"esbuild claude.js --bundle --minify --format=iife --platform=browser --target=es2021 --outfile=../claude.js"},"dependencies":{"@anthropic-ai/sdk":"^1.25.0","@fontsource-variable/figtree":"^5.3.1","esbuild":"^0.28.2","jspdf":"^2.5.2"}}
