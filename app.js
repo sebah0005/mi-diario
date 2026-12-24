@@ -140,7 +140,7 @@ function abre(k){
   $('iam').textContent='';$('des').hidden=deshacer?.k!==k;
   pintaCampos();scrollTo(0,0);
 }
-const ruta=()=>{const h=location.hash.slice(1);abre(okKey(h)&&h<=mueve(hoy(),1)?h:null)};
+const ruta=()=>{const h=location.hash.slice(1);if(h==='recibir'){history.replaceState(null,'',location.pathname);abre(null);return abreRec('Toca Recibir para traer lo que copiaste en Claude. Si el teléfono pregunta, permite pegar.')}abre(okKey(h)&&h<=mueve(hoy(),1)?h:null)};
 addEventListener('hashchange',ruta);
 $('volver').onclick=e=>{e.preventDefault();location.hash=''};
 $('tit').oninput=()=>cambia(cur,{title:$('tit').value});
@@ -440,14 +440,14 @@ async function recibe(s){
   $('recm').textContent=c.length===1?'Recibido: '+largo(c[0].date).toLowerCase()+'.':c.length?`Recibidos ${c.length} días.`:'Ya lo tenías todo.';
 }
 const abreRec=m=>{$('recp').textContent=m;$('reca').value='';if(!$('rec').open)$('rec').showModal()};
-const MAL='Eso no viene de tu diario en Claude. Allí toca "Pasar a mi app" y luego "Copiar".';
+const MAL='Eso no viene de tu diario en Claude. Allí toca "Pasar a mi app" y vuelve aquí.';
 $('brec').onclick=async()=>{
   if(!listo)return;$('recm').textContent='';
   let s='';try{s=await navigator.clipboard.readText()}catch{}
-  if(!s.includes('"mi-diario"'))return abreRec('En tu diario de Claude toca "Pasar a mi app" y "Copiar". Luego pégalo aquí, o elige el archivo si guardaste las fotos.');
+  if(!s.includes('"mi-diario"'))return abreRec('En tu diario de Claude toca "Pasar a mi app". Luego pégalo aquí, o elige el archivo si guardaste las fotos.');
   try{await recibe(s)}catch(x){abreRec(x?.code==='ajeno'?MAL:'No se pudo guardar lo recibido. Inténtalo otra vez.')}
 };
-$('recs').onclick=async()=>{try{await recibe($('reca').value.trim());$('rec').close()}catch(x){$('recp').textContent=x?.code==='ajeno'?MAL:'No se pudo guardar lo recibido. Inténtalo otra vez.'}};
+$('recs').onclick=async()=>{try{if(!listo)return;let s=$('reca').value.trim();if(!s)try{s=await navigator.clipboard.readText()}catch{return void($('recp').textContent='No se pudo leer lo copiado. Mantén el dedo en el cuadro y toca Pegar.')}await recibe(s);$('rec').close()}catch(x){$('recp').textContent=x?.code==='ajeno'?MAL:'No se pudo guardar lo recibido. Inténtalo otra vez.'}};
 $('recf').onclick=()=>$('reci').click();
 $('reci').onchange=async()=>{const f=$('reci').files[0];$('reci').value='';if(!f)return;try{await recibe(await f.text());$('rec').close()}catch(x){$('recp').textContent=x?.code==='ajeno'?'Ese archivo no es de tu diario en Claude.':'No se pudo guardar lo recibido. Inténtalo otra vez.'}};
 $('recx').onclick=()=>$('rec').close();
