@@ -429,6 +429,29 @@ $('ajui').onchange=async()=>{
   catch{$('ajum').textContent='Ese archivo no es una copia de tu diario.'}
 };
 
+// ---------- recibir lo escrito en la versión de Claude ----------
+async function recibe(s){
+  let j;try{j=JSON.parse(s)}catch{throw{code:'ajeno'}}
+  if(j?.app!=='mi-diario'||j.tipo!=='paso'||!Array.isArray(j.dias))throw{code:'ajeno'};
+  await guardaTodo();
+  const c=await almacen.recibe(j);
+  for(const v of c)E.set(v.date,{title:v.title,text:v.text,limpio:v.limpio,photos:v.photos,updated:v.updated});
+  pintaLista();
+  $('recm').textContent=c.length===1?'Recibido: '+largo(c[0].date).toLowerCase()+'.':c.length?`Recibidos ${c.length} días.`:'Ya lo tenías todo.';
+}
+const abreRec=m=>{$('recp').textContent=m;$('reca').value='';if(!$('rec').open)$('rec').showModal()};
+const MAL='Eso no viene de tu diario en Claude. Allí toca "Pasar a mi app" y luego "Copiar".';
+$('brec').onclick=async()=>{
+  if(!listo)return;$('recm').textContent='';
+  let s='';try{s=await navigator.clipboard.readText()}catch{}
+  if(!s.includes('"mi-diario"'))return abreRec('En tu diario de Claude toca "Pasar a mi app" y "Copiar". Luego pégalo aquí, o elige el archivo si guardaste las fotos.');
+  try{await recibe(s)}catch(x){abreRec(x?.code==='ajeno'?MAL:'No se pudo guardar lo recibido. Inténtalo otra vez.')}
+};
+$('recs').onclick=async()=>{try{await recibe($('reca').value.trim());$('rec').close()}catch(x){$('recp').textContent=x?.code==='ajeno'?MAL:'No se pudo guardar lo recibido. Inténtalo otra vez.'}};
+$('recf').onclick=()=>$('reci').click();
+$('reci').onchange=async()=>{const f=$('reci').files[0];$('reci').value='';if(!f)return;try{await recibe(await f.text());$('rec').close()}catch(x){$('recp').textContent=x?.code==='ajeno'?'Ese archivo no es de tu diario en Claude.':'No se pudo guardar lo recibido. Inténtalo otra vez.'}};
+$('recx').onclick=()=>$('rec').close();
+
 // ---------- arranque ----------
 const hot=window.claude?.hot;
 hot?.snapshot(()=>({L,cur}));

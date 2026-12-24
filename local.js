@@ -109,8 +109,36 @@ async function restaura(f){
   return n;
 }
 
+// ----- lo que llega de la versión de Claude -----
+// Nunca pisa lo escrito aquí: si el día cambió en los dos lados, se queda todo.
+async function recibe(j){
+  const antes=await lee('ajustes','recibido')||{},cambios=[],txt=x=>typeof x==='string'?x:'';
+  for(const v of j.dias){
+    const k=v?.date;if(!/^(19|20)\d\d-\d\d-\d\d$/.test(k))continue;
+    const y=await lee('dias',k)||{date:k,title:'',text:'',limpio:'',photos:[],updated:0},r=antes[k]||{text:'',fotos:[]};
+    const nuevo=txt(v.text),d={...y,photos:[...y.photos]};
+    if(nuevo!==r.text&&nuevo.trim()&&!y.text.includes(nuevo.trim())){
+      if(!y.text.trim()){d.text=nuevo;d.limpio=txt(v.limpio)}
+      // Lo recibido antes sigue al principio: se cambia por su versión nueva y se conserva lo añadido aquí.
+      else if(r.text&&y.text.startsWith(r.text)){d.text=nuevo+y.text.slice(r.text.length);d.limpio=txt(v.limpio)}
+      else d.text=y.text.trimEnd()+'\n\n'+nuevo.trim();
+    }
+    if(!y.title.trim())d.title=txt(v.title).slice(0,140);
+    const vistas=[...r.fotos];
+    for(const p of Array.isArray(v.photos)?v.photos:[]){
+      const b=j.fotos?.[p?.id];
+      if(!/^[\w-]{1,100}$/.test(p?.id)||typeof b!=='string'||vistas.includes(p.id)||d.photos.some(q=>q.id===p.id))continue;
+      await pon('fotos',p.id,new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'image/jpeg'}));
+      d.photos.push({id:p.id,w:+p.w||4,h:+p.h||3,cap:txt(p.cap).slice(0,200)});vistas.push(p.id);
+    }
+    if(d.text!==y.text||d.title!==y.title||d.photos.length!==y.photos.length){d.updated=Date.now();await pon('dias',k,d);cambios.push(d)}
+    antes[k]={text:nuevo,fotos:vistas};await pon('ajustes','recibido',antes);
+  }
+  return cambios;
+}
+
 const caps={db:{collection:()=>col},user:{id:async()=>{await abierta;return 'yo'}},assets,sample,downloads,dictation};
 window.claude={use:async n=>caps[n]||null};
-window.almacen={lee,pon,quita,leeFoto,copia,restaura};
+window.almacen={lee,pon,quita,leeFoto,copia,restaura,recibe};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

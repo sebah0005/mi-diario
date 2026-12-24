@@ -96,6 +96,7 @@ dialog p{margin:8px 0 20px;color:var(--mute)}
 #foto button{margin:12px auto 0;display:flex}
 @media(max-width:380px){.pie button{padding-inline:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#reca{width:100%;height:110px;margin-bottom:14px;border:0;border-radius:12px;padding:12px;background:var(--bg);font-size:16px}
 #aju form{display:grid;gap:8px}
 #aju h3{font-size:16px;margin-top:22px}
 #aju p{margin:4px 0 10px;font-size:15px}
@@ -124,7 +125,8 @@ dialog .row button:not(.main),#aju button:not(.main){background:var(--line)}
     <button class="plain" id="mas">Ver el mes anterior</button>
   </div>
   <div class="pie">
-    <div class="wrap row" id="acc"><a class="btn main" id="hesc" href="#">Escribir hoy</a><button id="hdic" hidden><svg class="i"><use href="#mico"/></svg>Dictar</button></div>
+    <div class="wrap msg"><p id="recm" role="status"></p></div>
+    <div class="wrap row" id="acc"><a class="btn main" id="hesc" href="#">Escribir hoy</a><button id="hdic" hidden><svg class="i"><use href="#mico"/></svg>Dictar</button><button id="brec">Recibir</button></div>
     <div class="wrap row" id="sel" hidden><span id="nsel" role="status"></span><button class="main" id="selpdf">Crear PDF</button><button id="seltodo">Todos</button><button class="plain" id="selno">Cancelar</button></div>
   </div>
 </main>
@@ -171,6 +173,7 @@ dialog .row button:not(.main),#aju button:not(.main){background:var(--line)}
   <p id="ajum" role="status"></p>
   <div class="row"><button id="ajux">Cerrar</button></div>
 </dialog>
+<dialog id="rec" aria-labelledby="rect"><h2 id="rect">Recibir desde Claude</h2><p id="recp"></p><textarea id="reca" aria-label="Texto copiado" placeholder="Pega aquí lo que copiaste"></textarea><div class="row"><button class="main" id="recs">Recibir</button><button id="recf">Elegir archivo</button><button id="recx">Cerrar</button></div><input type="file" id="reci" accept=".json,application/json" hidden></dialog>
 <dialog id="foto" aria-label="Foto"><img alt=""><button>Cerrar</button></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mico" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol></svg>
 <script src="local.js"></script>
